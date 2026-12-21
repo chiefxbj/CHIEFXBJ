@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR 识别福字自动搭配春联</title>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/",
+        "mindar-image-three": "./vendor/mind-ar/mindar-image-three.prod.js"
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #1a0b0b;
+      color: #fff5e1;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    #ar-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+
+    .hidden { display: none !important; }
+
+    /* 启动欢迎页 */
+    #start-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 25%, #6b1114 0%, #2b0708 65%, #160405 100%);
+    }
+    .start-card {
+      width: 100%;
+      max-width: 440px;
+      background: rgba(38, 10, 10, 0.88);
+      border: 1.5px solid rgba(243, 203, 108, 0.55);
+      border-radius: 20px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
+    }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 1px;
+      color: #ffd97d;
+      background: rgba(243, 203, 108, 0.14);
+      border: 1px solid rgba(243, 203, 108, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+    .start-card h1 {
+      font-size: 24px;
+      color: #ffe8a3;
+      margin-bottom: 10px;
+      letter-spacing: 1px;
+    }
+    .start-card p.desc {
+      font-size: 14px;
+      line-height: 1.65;
+      color: #e8cfa8;
+      margin-bottom: 18px;
+    }
+    .target-thumb-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(243, 203, 108, 0.25);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 20px;
+      text-align: left;
+    }
+    .target-thumb-box img {
+      width: 68px;
+      height: 68px;
+      border-radius: 8px;
+      border: 1px solid rgba(243, 203, 108, 0.5);
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .target-thumb-box div {
+      font-size: 12.5px;
+      color: #f0d7b0;
+      line-height: 1.5;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #4d0907;
+      background: linear-gradient(135deg, #ffe391 0%, #e7ae45 100%);
+      cursor: pointer;
+      box-shadow: 0 6px 20px rgba(231, 174, 69, 0.35);
+      margin-bottom: 10px;
+      transition: transform 0.12s ease, opacity 0.15s;
+    }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-primary:disabled { opacity: 0.65; cursor: wait; }
+
+    .btn-secondary-row {
+      display: flex;
+      gap: 10px;
+    }
+    .btn-secondary {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(243, 203, 108, 0.4);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffe5a5;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.12); }
+
+    /* 运行时 HUD */
+    #hud {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px;
+    }
+    .hud-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .hud-icon-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 203, 108, 0.45);
+      background: rgba(28, 7, 7, 0.72);
+      backdrop-filter: blur(8px);
+      color: #ffe7a8;
+      font-size: 13px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    #status-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(28, 7, 7, 0.78);
+      border: 1px solid rgba(243, 203, 108, 0.4);
+      backdrop-filter: blur(8px);
+      font-size: 13px;
+      color: #ffdfa0;
+      max-width: 66%;
+    }
+    #status-pill .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #f59e0b;
+      flex-shrink: 0;
+      box-shadow: 0 0 8px #f59e0b;
+    }
+    #status-pill.found .dot {
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+    }
+
+    .hud-bottom {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      background: rgba(26, 7, 7, 0.84);
+      border: 1px solid rgba(243, 203, 108, 0.38);
+      border-radius: 18px;
+      padding: 12px 14px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .couplet-bar {
+      font-size: 13px;
+      color: #ffe8a3;
+      text-align: center;
+      padding: 4px 6px;
+      background: rgba(255, 224, 130, 0.08);
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .chip-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(243, 203, 108, 0.35);
+      background: transparent;
+      color: #ebd0a0;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .chip.active {
+      background: #e9b146;
+      color: #420806;
+      border-color: #ffe391;
+      font-weight: 700;
+    }
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+    .ctrl-btn {
+      padding: 8px 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(243, 203, 108, 0.38);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff2d6;
+      font-size: 12.5px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.15); }
+    .ctrl-btn.accent {
+      background: linear-gradient(135deg, #ffe08a 0%, #e09f34 100%);
+      color: #460806;
+      font-weight: 700;
+      border: none;
+    }
+    .slider-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      font-size: 12px;
+      color: #e4c69a;
+    }
+    .slider-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .slider-item input[type="range"] {
+      flex: 1;
+      accent-color: #f0b84c;
+    }
+
+    /* 弹窗 */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 390px;
+      background: #2b0a0a;
+      border: 1.5px solid rgba(243, 203, 108, 0.6);
+      border-radius: 16px;
+      padding: 20px;
+      text-align: center;
+    }
+    .modal-box h3 {
+      font-size: 17px;
+      color: #ffe599;
+      margin-bottom: 12px;
+    }
+    .field {
+      text-align: left;
+      margin-bottom: 10px;
+    }
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      color: #e8cfa8;
+      margin-bottom: 4px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 8px;
+      border: 1px solid rgba(243, 203, 108, 0.4);
+      background: rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font-size: 14px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .target-full-img {
+      width: 100%;
+      max-width: 320px;
+      border-radius: 10px;
+      border: 2px solid #f0c05a;
+      margin-bottom: 10px;
+    }
+    .target-tip {
+      font-size: 12.5px;
+      color: #e8cfa8;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+
+    /* Toast 提示 */
+    #toast {
+      position: fixed;
+      top: 66px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-10px);
+      z-index: 60;
+      background: rgba(20, 6, 6, 0.92);
+      border: 1px solid rgba(243, 203, 108, 0.55);
+      color: #ffe8a3;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: 90%;
+      text-align: center;
+    }
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div id="ar-container"></div>
+
+  <!-- 启动引导页 -->
+  <div id="start-screen">
+    <div class="start-card">
+      <div class="badge">WebAR · MindAR + Three.js</div>
+      <h1>AR 识别福字 · 自动配春联</h1>
+      <p class="desc">
+        打开摄像头对准「福」字识别图，即可在真实空间中自动贴合 3D 春联与横批，支持一键换联、纸张切换、自定义题字与拍照保存。
+      </p>
+      <div class="target-thumb-box">
+        <img src="./assets/fu-target.png" alt="福字识别目标图" />
+        <div>
+          <strong>演示用「福」字图已内置</strong><br />
+          可将 <code>assets/fu-target.png</code> 打印或在另一部手机/电脑屏幕上打开，用摄像头对准即可触发 AR。
+        </div>
+      </div>
+
+      <button id="btn-start-ar" class="btn-primary">开启 AR 摄像头扫描</button>
+      <div class="btn-secondary-row">
+        <button id="btn-start-demo" class="btn-secondary">无摄像头 3D 模拟演示</button>
+        <button id="btn-show-target" class="btn-secondary">查看 / 下载福字图</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AR 运行控制面板 -->
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <button id="btn-back" class="hud-icon-btn">← 返回</button>
+      <div id="status-pill">
+        <span class="dot"></span>
+        <span id="status-text">正在等待识别...</span>
+      </div>
+      <button id="btn-show-target-hud" class="hud-icon-btn">福字图</button>
+    </div>
+
+    <div class="hud-bottom">
+      <div id="couplet-preview-text" class="couplet-bar">【喜迎新春】爆竹声中一岁除 / 春风送暖入屠苏</div>
+      <div id="category-row" class="chip-row"></div>
+
+      <div class="btn-row">
+        <button id="btn-prev" class="ctrl-btn">上一副</button>
+        <button id="btn-random" class="ctrl-btn accent">随机换联</button>
+        <button id="btn-next" class="ctrl-btn">下一副</button>
+        <button id="btn-capture" class="ctrl-btn accent">拍照保存</button>
+      </div>
+
+      <div class="btn-row" style="grid-template-columns: repeat(3, 1fr);">
+        <button id="btn-style" class="ctrl-btn">纸张：红底金字</button>
+        <button id="btn-order" class="ctrl-btn">贴法：右为上联</button>
+        <button id="btn-custom-toggle" class="ctrl-btn">自定义题字</button>
+      </div>
+
+      <div class="slider-row">
+        <label class="slider-item">
+          <span>间距</span>
+          <input id="spread-range" type="range" min="0.72" max="1.45" step="0.02" value="1.0" />
+        </label>
+        <label class="slider-item">
+          <span>大小</span>
+          <input id="scale-range" type="range" min="0.65" max="1.35" step="0.02" value="1.0" />
+        </label>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义春联弹窗 -->
+  <div id="custom-modal" class="modal-mask hidden">
+    <div class="modal-box">
+      <h3>自定义春联文字</h3>
+      <div class="field">
+        <label for="input-upper">上联（建议 5~9 字）</label>
+        <input id="input-upper" type="text" maxlength="12" placeholder="如：爆竹声中一岁除" />
+      </div>
+      <div class="field">
+        <label for="input-lower">下联（建议 5~9 字）</label>
+        <input id="input-lower" type="text" maxlength="12" placeholder="如：春风送暖入屠苏" />
+      </div>
+      <div class="field">
+        <label for="input-banner">横批（建议 4 字）</label>
+        <input id="input-banner" type="text" maxlength="6" placeholder="如：喜迎新春" />
+      </div>
+      <div class="modal-actions">
+        <button id="btn-custom-cancel" class="btn-secondary">取消</button>
+        <button id="btn-custom-apply" class="btn-primary" style="margin-bottom:0;">立即贴上</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 福字识别图展示弹窗 -->
+  <div id="target-modal" class="modal-mask hidden">
+    <div class="modal-box">
+      <h3>演示用「福」字识别图</h3>
+      <img class="target-full-img" src="./assets/fu-target.png" alt="福字识别图" />
+      <p class="target-tip">
+        可将此图保存打印，或在另一块屏幕上全屏显示，再用本页 AR 摄像头对准扫描即可自动贴出春联。
+      </p>
+      <div class="modal-actions">
+        <a class="btn-secondary" href="./assets/fu-target.png" download="fu-target.png" style="text-decoration:none;line-height:1.4;">下载福字图</a>
+        <button id="btn-target-close" class="btn-primary" style="margin-bottom:0;">关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

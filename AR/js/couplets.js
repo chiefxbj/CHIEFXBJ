@@ -1,0 +1,156 @@
+/**
+ * 内置精选春联库
+ * 按传统规范：上联尾字仄声（默认贴右侧），下联尾字平声（默认贴左侧），横批居中上方。
+ */
+export const COUPLETS = [
+  {
+    id: 'classic-1',
+    category: '传统喜庆',
+    upper: '爆竹声中一岁除',
+    lower: '春风送暖入屠苏',
+    banner: '喜迎新春',
+  },
+  {
+    id: 'classic-2',
+    category: '传统喜庆',
+    upper: '一帆风顺年年好',
+    lower: '万事如意步步高',
+    banner: '吉星高照',
+  },
+  {
+    id: 'classic-3',
+    category: '传统喜庆',
+    upper: '春临大地百花艳',
+    lower: '节至人间万象新',
+    banner: '万象更新',
+  },
+  {
+    id: 'classic-4',
+    category: '传统喜庆',
+    upper: '天增岁月人增寿',
+    lower: '春满乾坤福满门',
+    banner: '四季平安',
+  },
+  {
+    id: 'classic-5',
+    category: '传统喜庆',
+    upper: '和顺一门有百福',
+    lower: '平安二字值千金',
+    banner: '阖家欢乐',
+  },
+  {
+    id: 'classic-6',
+    category: '传统喜庆',
+    upper: '喜居宝地千年旺',
+    lower: '福照家门万事兴',
+    banner: '喜迎百福',
+  },
+  {
+    id: 'study-1',
+    category: '学业顺利',
+    upper: '笔落惊风题金榜',
+    lower: '春来满院溢书香',
+    banner: '前程似锦',
+  },
+  {
+    id: 'study-2',
+    category: '学业顺利',
+    upper: '日新月异勤为径',
+    lower: '海阔天空志作舟',
+    banner: '学业有成',
+  },
+  {
+    id: 'study-3',
+    category: '学业顺利',
+    upper: '十年寒窗磨利剑',
+    lower: '一朝折桂步青云',
+    banner: '金榜题名',
+  },
+  {
+    id: 'study-4',
+    category: '学业顺利',
+    upper: '期末考试全高分',
+    lower: '实验作业一次过',
+    banner: '逢考必过',
+  },
+  {
+    id: 'fun-1',
+    category: '趣味现代',
+    upper: '代码千行无报错',
+    lower: '程序一遍就跑通',
+    banner: '永无BUG',
+  },
+  {
+    id: 'fun-2',
+    category: '趣味现代',
+    upper: '早睡早起身体好',
+    lower: '暴富暴美心情佳',
+    banner: '好运连连',
+  },
+  {
+    id: 'fun-3',
+    category: '趣味现代',
+    upper: '吃喝不愁长不胖',
+    lower: '躺平也能拿高薪',
+    banner: '心想事成',
+  },
+  {
+    id: 'wealth-1',
+    category: '招财纳福',
+    upper: '迎新春江山锦绣',
+    lower: '辞旧岁事泰辉煌',
+    banner: '春意盎然',
+  },
+  {
+    id: 'wealth-2',
+    category: '招财纳福',
+    upper: '财源滚滚随春到',
+    lower: '喜气洋洋伴福来',
+    banner: '招财进宝',
+  },
+  {
+    id: 'wealth-3',
+    category: '招财纳福',
+    upper: '门迎百福福星照',
+    lower: '户纳千祥祥云开',
+    banner: '五福临门',
+  },
+];
+
+export const CATEGORIES = ['全部', '传统喜庆', '学业顺利', '趣味现代', '招财纳福'];
+
+export const PAPER_STYLES = [
+  {
+    id: 'crimson-gold',
+    name: '红底金字',
+    bgTop: '#c81c1c',
+    bgBottom: '#920e0e',
+    border: '#f3cb6c',
+    borderInner: '#d89b2d',
+    text: '#ffe696',
+    textStroke: '#6b1208',
+    flecks: true,
+  },
+  {
+    id: 'crimson-ink',
+    name: '红底黑字',
+    bgTop: '#cc2020',
+    bgBottom: '#981111',
+    border: '#e8bd5a',
+    borderInner: '#b57b1c',
+    text: '#1b1210',
+    textStroke: '#f4d078',
+    flecks: true,
+  },
+  {
+    id: 'palace-gold',
+    name: '洒金宣纸',
+    bgTop: '#b7181c',
+    bgBottom: '#7e0a0e',
+    border: '#ffdf85',
+    borderInner: '#c88c24',
+    text: '#fff0b8',
+    textStroke: '#500906',
+    flecks: true,
+  },
+];

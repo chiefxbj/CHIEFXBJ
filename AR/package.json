@@ -1,0 +1,19 @@
+{
+  "name": "ar",
+  "version": "1.0.0",
+  "description": "AR 识别福字自动搭配春联（MindAR + Three.js 作业版）",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "gen-target": "python scripts/generate_fu_target.py",
+    "compile-target": "node scripts/compile_target.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "mind-ar": "^1.2.5",
+    "three": "^0.150.1"
+  }
+}
