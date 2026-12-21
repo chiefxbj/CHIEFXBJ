@@ -370,16 +370,17 @@
   <!-- 启动引导页 -->
   <div id="start-screen">
     <div class="start-card">
-      <div class="badge">WebAR · MindAR + Three.js</div>
+      <div class="badge">WebAR · 双引擎福字识别</div>
       <h1>AR 识别福字 · 自动配春联</h1>
       <p class="desc">
-        打开摄像头对准「福」字识别图，即可在真实空间中自动贴合 3D 春联与横批，支持一键换联、纸张切换、自定义题字与拍照保存。
+        支持识别<strong>任意红底黑字「福」字</strong>（含手写、印刷、正贴与倒贴，以及内置高清示例图），自动贴合 3D 春联与横批，支持换联、换纸张、自定义题字与拍照保存。
       </p>
       <div class="target-thumb-box">
         <img src="./assets/fu-target.png" alt="福字识别目标图" />
         <div>
-          <strong>演示用「福」字图已内置</strong><br />
-          可将 <code>assets/fu-target.png</code> 打印或在另一部手机/电脑屏幕上打开，用摄像头对准即可触发 AR。
+          <strong>双引擎识别已启用</strong><br />
+          ① 任意红底黑字「福」字（门上、网上搜图、手写均可）<br />
+          ② 扫描内置示例图可触发更精细的 3D 倾斜透视跟踪
         </div>
       </div>
 
@@ -413,9 +414,10 @@
         <button id="btn-capture" class="ctrl-btn accent">拍照保存</button>
       </div>
 
-      <div class="btn-row" style="grid-template-columns: repeat(3, 1fr);">
+      <div class="btn-row" style="grid-template-columns: repeat(4, 1fr);">
         <button id="btn-style" class="ctrl-btn">纸张：红底金字</button>
         <button id="btn-order" class="ctrl-btn">贴法：右为上联</button>
+        <button id="btn-detect-mode" class="ctrl-btn">识别：福字精准</button>
         <button id="btn-custom-toggle" class="ctrl-btn">自定义题字</button>
       </div>
 
