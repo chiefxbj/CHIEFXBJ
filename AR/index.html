@@ -139,12 +139,14 @@
     #hud {
       position: fixed;
       inset: 0;
+      width: 100%;
+      max-width: 100vw;
       z-index: 20;
       pointer-events: none;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 14px;
+      padding: calc(12px + env(safe-area-inset-top, 0px)) 12px calc(12px + env(safe-area-inset-bottom, 0px));
     }
     .hud-top {
       display: flex;
@@ -152,6 +154,7 @@
       justify-content: space-between;
       gap: 8px;
       pointer-events: auto;
+      width: 100%;
     }
     .hud-icon-btn {
       padding: 8px 12px;
@@ -163,19 +166,29 @@
       font-size: 13px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     #status-pill {
       display: flex;
       align-items: center;
-      gap: 8px;
-      padding: 8px 14px;
+      gap: 6px;
+      padding: 7px 12px;
       border-radius: 999px;
       background: rgba(28, 7, 7, 0.78);
       border: 1px solid rgba(243, 203, 108, 0.4);
       backdrop-filter: blur(8px);
-      font-size: 13px;
+      font-size: 12.5px;
+      line-height: 1.3;
       color: #ffdfa0;
+      min-width: 0;
+      flex: 1;
       max-width: 66%;
+      justify-content: center;
+    }
+    #status-text {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     #status-pill .dot {
       width: 9px;
@@ -198,11 +211,12 @@
       background: rgba(26, 7, 7, 0.84);
       border: 1px solid rgba(243, 203, 108, 0.38);
       border-radius: 18px;
-      padding: 12px 14px;
+      padding: 10px 12px;
       backdrop-filter: blur(10px);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
+      overflow: hidden;
     }
     .couplet-bar {
       font-size: 13px;
@@ -217,12 +231,12 @@
     }
     .chip-row {
       display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
       gap: 6px;
-      overflow-x: auto;
-      padding-bottom: 2px;
     }
     .chip {
-      padding: 5px 11px;
+      padding: 4px 10px;
       border-radius: 999px;
       border: 1px solid rgba(243, 203, 108, 0.35);
       background: transparent;
@@ -230,6 +244,7 @@
       font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
     .chip.active {
       background: #e9b146;
@@ -239,8 +254,16 @@
     }
     .btn-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 7px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .btn-row-options {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    @media (min-width: 520px) {
+      .btn-row-options {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
     }
     .ctrl-btn {
       padding: 8px 6px;
@@ -248,9 +271,12 @@
       border: 1px solid rgba(243, 203, 108, 0.38);
       background: rgba(255, 255, 255, 0.08);
       color: #fff2d6;
-      font-size: 12.5px;
+      font-size: 12px;
       cursor: pointer;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .ctrl-btn:hover { background: rgba(255, 255, 255, 0.15); }
     .ctrl-btn.accent {
@@ -261,18 +287,25 @@
     }
     .slider-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
       font-size: 12px;
       color: #e4c69a;
     }
     .slider-item {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      min-width: 0;
+    }
+    .slider-item span {
+      white-space: nowrap;
+      flex-shrink: 0;
     }
     .slider-item input[type="range"] {
       flex: 1;
+      min-width: 0;
+      width: 100%;
       accent-color: #f0b84c;
     }
 
@@ -414,7 +447,7 @@
         <button id="btn-capture" class="ctrl-btn accent">拍照保存</button>
       </div>
 
-      <div class="btn-row" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="btn-row btn-row-options">
         <button id="btn-style" class="ctrl-btn">纸张：红底金字</button>
         <button id="btn-order" class="ctrl-btn">贴法：右为上联</button>
         <button id="btn-detect-mode" class="ctrl-btn">识别：福字精准</button>
@@ -474,6 +507,6 @@
 
   <div id="toast"></div>
 
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=2"></script>
 </body>
 </html>
